@@ -31,6 +31,13 @@ def run_command(command):
 # ======================================================
 
 
+@task(name="Récupération du projet")
+def pull_project():
+    """0) Récupérer la dernière version du projet depuis le dépôt Git."""
+    if run_command(["git", "pull", "origin", "main"]) != 0:
+        raise RuntimeError("Échec de la récupération du projet (git pull)")
+
+
 @task(name="Installer les dépendances")
 def install_dependencies():
     """Installer les bibliothèques de requirements.txt."""
@@ -128,6 +135,7 @@ def code_flow():
 @flow(name="all")
 def all_flow():
     """Dépendances -> code -> préparation -> entraînement -> sauvegarde -> évaluation."""
+    pull_project()
     install_dependencies()
     format_code()
     check_quality()
@@ -159,7 +167,15 @@ def evaluate_flow():
 # SCRIPT DE LANCEMENT
 # ======================================================
 
+
+@flow(name="git")
+def git_flow():
+    """Récupération du projet depuis le dépôt distant."""
+    pull_project()
+
+
 FLOWS = {
+    "git": git_flow,
     "all": all_flow,
     "install": install_flow,
     "code": code_flow,
