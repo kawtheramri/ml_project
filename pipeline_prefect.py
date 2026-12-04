@@ -174,7 +174,24 @@ def git_flow():
     pull_project()
 
 
+@task(name="Lancement de l'API FastAPI")
+def run_api():
+    """Démarre l'API FastAPI avec uvicorn sur le port 8000."""
+    subprocess.run(
+        [sys.executable, "-m", "uvicorn", "app:app", "--reload",
+         "--host", "0.0.0.0", "--port", "8000"],
+        check=True,
+    )
+
+
+@flow(name="api")
+def api_flow():
+    """Lancement de l'API de prédiction."""
+    run_api()
+
+
 FLOWS = {
+    "api": api_flow,
     "git": git_flow,
     "all": all_flow,
     "install": install_flow,
